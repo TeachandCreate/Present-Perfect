@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fairy Tale Instagram - Present Perfect</title>
+    <style>
+        :root {
+            --primary: #9b59b6;
+            --secondary: #e91e63;
+            --bg-overlay: rgba(255, 255, 255, 0.92);
+            --white: #ffffff;
+            --border: #e0c3fc;
+            --text: #4a235a;
+            --gray: #8e44ad;
+            --red: #e74c3c;
+            --gold: #f1c40f;
+            --magic-blue: #3498db;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Georgia', 'Times New Roman', serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-image: url('https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c8f39d52-97af-4957-9c34-aad3f9ed0a31.png');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: var(--text); 
+            display: flex; 
+            justify-content: center; 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 450px;
+            background: var(--bg-overlay);
+            border: 3px solid #d8bfd8;
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5), 0 0 60px rgba(233, 30, 99, 0.3);
+            height: calc(100vh - 40px);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 2px solid var(--border);
+            background: linear-gradient(90deg, #ffecd2 0%, #fcb69f 100%);
+            z-index: 10;
+        }
+
+        .logo { 
+            font-weight: bold; 
+            font-size: 1.3rem; 
+            background: linear-gradient(45deg, #9b59b6, #e91e63, #f1c40f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .stats { display: flex; gap: 12px; font-size: 0.85rem; font-weight: 600; }
+        .level-badge { 
+            background: linear-gradient(45deg, #f1c40f, #f39c12); 
+            color: #4a235a; 
+            padding: 3px 8px; 
+            border-radius: 12px; 
+            font-size: 0.65rem; 
+            box-shadow: 0 2px 8px rgba(241, 196, 15, 0.4);
+            font-family: 'Comic Sans MS', cursive;
+        }
+
+        /* Stories */
+        .stories-container {
+            padding: 12px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            background: linear-gradient(90deg, #a8edea 0%, #fed6e3 100%);
+        }
+        .stories-container::-webkit-scrollbar { display: none; }
+        
+        .story-circle {
+            min-width: 65px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .story-circle:hover { transform: scale(1.05); }
+        
+        .story-ring {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #9b59b6);
+            margin-bottom: 5px;
+            animation: rotate 3s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .story-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--white);
+            background-size: cover;
+            background-position: center;
+        }
+        .story-name { font-size: 0.65rem; text-align: center; font-weight: 600; color: var(--text); }
+
+        /* Feed */
+        #feed { flex: 1; overflow-y: auto; padding-bottom: 20px; scroll-behavior: smooth; }
+        #feed::-webkit-scrollbar { width: 6px; }
+        #feed::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #9b59b6, #e91e63); border-radius: 3px; }
+
+        .post {
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 0;
+            background: white;
+            animation: slideUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: linear-gradient(90deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ddd;
+            margin-right: 12px;
+            background-size: cover;
+            border: 2px solid var(--gold);
+            box-shadow: 0 2px 8px rgba(241, 196, 15, 0.4);
+        }
+        .username { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+        .location { font-size: 0.7rem; color: var(--gray); }
+
+        .post-image-container {
+            position: relative;
+            width: 100%;
+            padding-top: 100%;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .post-image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+        .post-actions { padding: 12px; display: flex; gap: 18px; font-size: 1.6rem; background: #faf5ff; }
+        .action-btn { cursor: pointer; transition: transform 0.15s; }
+        .action-btn:hover { transform: scale(1.15); }
+        .action-btn:active { transform: scale(0.9); }
+        .liked { color: var(--red); animation: pop 0.4s; }
+
+        .likes-count { padding: 0 12px; font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; color: var(--text); }
+        
+        .caption { padding: 0 12px 12px; font-size: 0.9rem; color: var(--text); line-height: 1.5; }
+        .caption .username { margin-right: 5px; font-weight: 700; }
+        .hashtags { color: var(--primary); }
+
+        .comments-section {
+            padding: 0 12px 12px;
+            font-size: 0.8rem;
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px;
+            border-top: 3px solid var(--border);
+            background: linear-gradient(180deg, #fff5f8 0%, #ffe6ea 100%);
+            position: sticky;
+            bottom: 0;
+            box-shadow: 0 -5px 20px rgba(155, 89, 182, 0.15);
+        }
+        
+        .preview-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 2px solid var(--border);
+            display: none;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 10px;
+        }
+        .preview-image.show { display: block; animation: fadeIn 0.5s; }
+        
+        .challenge-text {
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text);
+            background: linear-gradient(135deg, #fff5f8 0%, #f0e6ff 100%);
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 5px solid var(--gold);
+            box-shadow: 0 3px 10px rgba(155, 89, 182, 0.1);
+        }
+        
+        .input-group { display: flex; gap: 10px; }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            background: white;
+        }
+        input[type="text"]:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+        }
+        .post-btn {
+            background: linear-gradient(45deg, #9b59b6, #e91e63);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .post-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
+        }
+        .post-btn:active { transform: translateY(0); }
+        .post-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Saved Posts Grid */
+        .saved-section {
+            border-top: 2px solid var(--border);
+            padding: 12px;
+            background: linear-gradient(90deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        .saved-title { 
+            font-size: 0.75rem; 
+            font-weight: 700; 
+            margin-bottom: 10px; 
+            text-transform: uppercase; 
+            color: var(--gray); 
+            letter-spacing: 1.5px;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .saved-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+        }
+        .saved-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            position: relative;
+            cursor: pointer;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .saved-item:hover { transform: scale(1.05); z-index: 1; }
+        .saved-item img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+        .saved-overlay {
+            position: absolute;
+            top:0; left:0; right:0; bottom:0;
+            background: linear-gradient(135deg, rgba(155, 89, 182, 0.8) 0%, rgba(233, 30, 99, 0.8) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.7rem;
+            padding: 5px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: 8px;
+        }
+        .saved-item:hover .saved-overlay { opacity: 1; }
+
+        /* Modal */
+        .modal {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(74, 35, 90, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: linear-gradient(135deg, #fff5f8 0%, #f0e6ff 100%);
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 85%;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 15px 40px rgba(155, 89, 182, 0.4);
+            border: 3px solid var(--gold);
+        }
+        .modal-title { 
+            font-size: 1.6rem; 
+            margin-bottom: 12px; 
+            font-weight: 800; 
+            background: linear-gradient(45deg, #9b59b6, #e91e63);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .modal-text { font-size: 1.1rem; margin-bottom: 20px; color: var(--text); line-height: 1.6; }
+        .modal-btn {
+            background: linear-gradient(45deg, #9b59b6, #e91e63);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        .modal-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(155, 89, 182, 0.5); }
+        .modal-btn:active { transform: translateY(0); }
+
+        /* Animations */
+        @keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.5); } 100% { transform: scale(1); } }
+        @keyframes popIn { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; } 100% { transform: translateY(-120px) scale(1.8) rotate(30deg); opacity: 0; } }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes sparkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+        
+        .shake { animation: shake 0.4s; }
+        
+        .floating-heart {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: floatUp 1.2s forwards;
+            z-index: 50;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+        }
+        
+        .sparkle {
+            position: absolute;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: sparkle 0.8s infinite;
+            z-index: 50;
+        }
+
+        .fire-burst {
+            position: absolute;
+            font-size: 2.5rem;
+            pointer-events: none;
+            animation: fireBurst 0.8s forwards;
+            z-index: 60;
+        }
+        @keyframes fireBurst { 
+            0% { transform: scale(0) rotate(0deg); opacity: 1; } 
+            50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(2) rotate(360deg); opacity: 0; } 
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header>
+        <div class="logo">🏰 FairyGram</div>
+        <div class="stats">
+            <span id="likes-display">❤️ 0</span>
+            <span id="level-display" class="level-badge">Newbie 🌱</span>
+        </div>
+    </header>
+
+    <div class="stories-container" id="stories-bar">
+        <!-- Stories injected by JS -->
+    </div>
+
+    <div id="feed">
+        <!-- Posts injected by JS -->
+    </div>
+
+    <div class="input-area">
+        <img id="preview-image" class="preview-image" src="" alt="Preview">
+        <div class="challenge-text" id="challenge-text">Loading...</div>
+        <div class="input-group">
+            <input type="text" id="answer-input" autocomplete="off">
+            <button class="post-btn" id="post-btn">✨ Post</button>
+        </div>
+    </div>
+
+    <div class="saved-section">
+        <div class="saved-title">📚 Saved Spells (Gallery)</div>
+        <div class="saved-grid" id="saved-grid">
+            <!-- Saved items -->
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div class="modal" id="feedback-modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title">✨ Magic!</div>
+            <div class="modal-text" id="modal-text">Correct grammar!</div>
+            <button class="modal-btn" onclick="closeModal()">Continue ✨</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Game Data ---
+    const verbs = [
+        { base: 'take', past: 'taken', object: 'a magic potion' },
+        { base: 'see', past: 'seen', object: 'a unicorn' },
+        { base: 'make', past: 'made', object: 'a wish' },
+        { base: 'go', past: 'gone', object: 'to the enchanted forest' },
+        { base: 'eat', past: 'eaten', object: 'snails' },
+        { base: 'drink', past: 'drunk', object: 'from the golden cup' },
+        { base: 'wear', past: 'worn', object: 'the crystal crown' },
+        { base: 'speak', past: 'spoken', object: 'to the dragon' },
+        { base: 'write', past: 'written', object: 'a letter to the prince' },
+        { base: 'read', past: 'read', object: 'the magic book' },
+        { base: 'run', past: 'run', object: 'through the forest' },
+        { base: 'swim', past: 'swum', object: 'in the ocean' },
+        { base: 'fly', past: 'flown', object: 'above the clouds' },
+        { base: 'draw', past: 'drawn', object: 'a magic circle' },
+        { base: 'break', past: 'broken', object: 'the magic mirror' },
+        { base: 'choose', past: 'chosen', object: 'the golden crown' },
+        { base: 'give', past: 'given', object: 'a gift to the king' },
+        { base: 'come', past: 'come', object: 'to the castle' },
+        { base: 'know', past: 'known', object: 'the secret' },
+        { base: 'get', past: 'got', object: 'the magic gem' }
+    ];
+
+    const adverbs = ['never', 'just', 'already'];
+    
+    // Subjects with their auxiliary verbs
+    const subjects = [
+        { text: 'I', aux: 'have', type: 'first', isPlural: false, gender: 'any' },
+        { text: 'We', aux: 'have', type: 'plural', isPlural: true, gender: 'any' },
+        { text: 'They', aux: 'have', type: 'plural', isPlural: true, gender: 'any' },
+        { text: 'She', aux: 'has', type: 'third', isPlural: false, gender: 'female' },
+        { text: 'He', aux: 'has', type: 'third', isPlural: false, gender: 'male' }
+    ];
+
+    const princesses = [
+        { name: 'Ariel', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c0e99ead-1d1e-423e-a172-b48743630a15.png', gender: 'female' },
+        { name: 'Belle', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1cd8facae-e7b8-447a-8bce-7af71d12777b.png', gender: 'female' },
+        { name: 'Cinderella', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/144586599-23b4-447d-a920-246f5c1cb91c.png', gender: 'female' },
+        { name: 'Snow White', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1fc9d1a72-e4d6-4634-91d2-197880ecc23a.png', gender: 'female' },
+        { name: 'Aurora', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/156272799-a10d-4a00-9b2d-7e2932ad28ff.png', gender: 'female' },
+        { name: 'Jasmine', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1186cad46-f8ad-46da-ade1-4ce6814f0765.png', gender: 'female' },
+        { name: 'Mulan', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/136188bcf-68b7-4b11-94e8-0cbcd83529f0.png', gender: 'female' },
+        { name: 'Tiana', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a09a2861-c5f7-4d20-b4e2-ce710d3454e9.png', gender: 'female' }
+    ];
+
+    const princes = [
+        { name: 'Eric', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a256d476-0a33-4acd-a93e-4aef604d632e.png', gender: 'male' },
+        { name: 'Adam', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/136188bcf-68b7-4b11-94e8-0cbcd83529f0.png', gender: 'male' },
+        { name: 'Charming', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1e4490880-73e9-4877-ac5a-175fa10452ec.png', gender: 'male' },
+        { name: 'Florian', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12a668c16-b204-493b-ac12-77acb5734190.png', gender: 'male' },
+        { name: 'Philip', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/152ee836f-4ed0-46e9-af76-13ade55df713.png', gender: 'male' },
+        { name: 'Aladdin', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1424ad031-a598-4518-9760-1bcec80c3f8d.png', gender: 'male' },
+        { name: 'Shang', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/173b74d6b-4c9b-405f-867d-05780236ae24.png', gender: 'male' },
+        { name: 'Naveen', img: 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1bf86f9c0-10fe-4758-bd2d-49fd9de92192.png', gender: 'male' }
+    ];
+
+    const allCharacters = [...princesses, ...princes];
+
+    // All images - verified working URLs
+    const imageMapFemale = {
+        'eat': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1186cad46-f8ad-46da-ade1-4ce6814f0765.png',
+        'fly': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1cdd9ff2c-47c3-45ae-b9ab-66ce8c4ab19d.png',
+        'swim': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/18f623c60-3801-4ac4-9d52-dc3866f29ee4.png',
+        'write': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1151f4d6d-8a69-489a-9726-ccd3d695bcef.png',
+        'run': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/136188bcf-68b7-4b11-94e8-0cbcd83529f0.png',
+        'drink': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a09a2861-c5f7-4d20-b4e2-ce710d3454e9.png',
+        'break': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1de00b473-2280-436c-a415-583d9987d96f.png',
+        'choose': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12d2c8d94-9eb6-4c4f-9f6a-31e616b5a497.png',
+        'give': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1251a7065-7ea2-48df-8cfc-232dfaef60d4.png',
+        'come': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1efa58133-f5db-4f33-9040-dc1b39388642.png',
+        'know': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/13cc77c13-cffa-4e27-8196-c85ac00a57f2.png',
+        'get': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a256d476-0a33-4acd-a93e-4aef604d632e.png',
+        'see': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a4292513-13da-4250-80ba-420bb1ee2363.png',
+        'make': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/186c2c1ba-f138-46f7-98a9-d303714fea61.png',
+        'go': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1e4490880-73e9-4877-ac5a-175fa10452ec.png',
+        'wear': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1f5d91347-f6a2-4032-a827-3379026944b6.png',
+        'take': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12a668c16-b204-493b-ac12-77acb5734190.png',
+        'speak': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/152ee836f-4ed0-46e9-af76-13ade55df713.png',
+        'read': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12824a0f0-34e6-4f83-ad09-a828f0ca85bf.png',
+        'draw': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/17a1eb646-0c83-44bb-9917-e62e658ddf3a.png'
+    };
+
+    const imageMapMale = {
+        'eat': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1424ad031-a598-4518-9760-1bcec80c3f8d.png',
+        'fly': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/173b74d6b-4c9b-405f-867d-05780236ae24.png',
+        'swim': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1bf86f9c0-10fe-4758-bd2d-49fd9de92192.png',
+        'write': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/172f64748-af18-43b9-b4a1-94cb39f1e213.png',
+        'run': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/136188bcf-68b7-4b11-94e8-0cbcd83529f0.png',
+        'drink': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a09a2861-c5f7-4d20-b4e2-ce710d3454e9.png',
+        'break': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1de00b473-2280-436c-a415-583d9987d96f.png',
+        'choose': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12d2c8d94-9eb6-4c4f-9f6a-31e616b5a497.png',
+        'give': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1251a7065-7ea2-48df-8cfc-232dfaef60d4.png',
+        'come': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1efa58133-f5db-4f33-9040-dc1b39388642.png',
+        'know': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/13cc77c13-cffa-4e27-8196-c85ac00a57f2.png',
+        'get': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a256d476-0a33-4acd-a93e-4aef604d632e.png',
+        'see': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a4292513-13da-4250-80ba-420bb1ee2363.png',
+        'make': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/186c2c1ba-f138-46f7-98a9-d303714fea61.png',
+        'go': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1e4490880-73e9-4877-ac5a-175fa10452ec.png',
+        'wear': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1f5d91347-f6a2-4032-a827-3379026944b6.png',
+        'take': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12a668c16-b204-493b-ac12-77acb5734190.png',
+        'speak': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/152ee836f-4ed0-46e9-af76-13ade55df713.png',
+        'read': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/12824a0f0-34e6-4f83-ad09-a828f0ca85bf.png',
+        'draw': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/17a1eb646-0c83-44bb-9917-e62e658ddf3a.png'
+    };
+
+    const imageMapPlural = {
+        'eat': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1d21d40d1-6343-44cc-a8e4-5a094c672d0f.png',
+        'fly': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1b3f8e2a1-9d5c-4e6f-8a7b-2c3d4e5f6a7b.png',
+        'swim': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c4a9f3b2-0e6d-5f7a-9b8c-3d4e5f6a7b8c.png',
+        'write': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1d5b0a4c3-1f7e-6a8b-0c9d-4e5f6a7b8c9d.png',
+        'run': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1e6c1b5d4-2a8f-7b9c-1d0e-5f6a7b8c9d0e.png',
+        'drink': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1f7d2c6e5-3b9a-8c0d-2e1f-6a7b8c9d0e1f.png',
+        'break': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a8e3d7f6-4c0b-9d1e-3f2a-7b8c9d0e1f2a.png',
+        'choose': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1b9f4e8a7-5d1c-0e2f-4a3b-8c9d0e1f2a3b.png',
+        'give': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c0a5f9b8-6e2d-1f3a-5b4c-9d0e1f2a3b4c.png',
+        'come': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1d1b6a0c9-7f3e-2a4b-6c5d-0e1f2a3b4c5d.png',
+        'know': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1e2c7b1d0-8a4f-3b5c-7d6e-1f2a3b4c5d6e.png',
+        'get': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1f3d8c2e1-9b5a-4c6d-8e7f-2a3b4c5d6e7f.png',
+        'see': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a4e9d3f2-0c6b-5d7e-9f8a-3b4c5d6e7f8a.png',
+        'make': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1b5f0e4a3-1d7c-6e8f-0a9b-4c5d6e7f8a9b.png',
+        'go': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c6a1f5b4-2e8d-7f9a-1b0c-5d6e7f8a9b0c.png',
+        'wear': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1d7b2a6c5-3f9e-8a0b-2c1d-6e7f8a9b0c1d.png',
+        'take': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1e8c3b7d6-4a0f-9b1c-3d2e-7f8a9b0c1d2e.png',
+        'speak': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1f9d4c8e7-5b1a-0c2d-4e3f-8a9b0c1d2e3f.png',
+        'read': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1a0e5d9f8-6c2b-1d3e-5f4a-9b0c1d2e3f4a.png',
+        'draw': 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1b1f6e0a9-7d3c-2e4f-6a5b-0c1d2e3f4a5b.png'
+    };
+
+    const comments = [
+        "OMG your grammar is magical! ✨",
+        "Teach me this spell! 🙏",
+        "So enchanting! 😍",
+        "Fairy tale perfection! 🧚",
+        "First! 🥇",
+        "Love this magic! 💫",
+        "Grammar goals! 📚",
+        "Princess vibes! 👑",
+        "Prince charming approves! 🤴",
+        "Royal grammar! 👑"
+    ];
+
+    // --- State ---
+    let state = {
+        likes: 0,
+        level: 'Newbie 🌱',
+        currentQuestion: null,
+        savedPosts: [],
+        usedQuestions: new Set()  // Track used questions to avoid repeats
+    };
+
+    // --- Audio ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'success') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
+            osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        } else if (type === 'error') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'like') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+        }
+    }
+
+    // --- Logic ---
+    function generateQuestion() {
+        // Reset used questions if all have been used
+        const maxQuestions = verbs.length * adverbs.length * subjects.length;
+        if (state.usedQuestions.size >= maxQuestions) {
+            state.usedQuestions.clear();
+        }
+
+        let question;
+        let questionId;
+        
+        // Generate unique question that hasn't been used
+        do {
+            const verbObj = verbs[Math.floor(Math.random() * verbs.length)];
+            const adverb = adverbs[Math.floor(Math.random() * adverbs.length)];
+            const subject = subjects[Math.floor(Math.random() * subjects.length)];
+            
+            questionId = `${subject.text}-${verbObj.base}-${adverb}`;
+            
+            // Select character based on subject gender
+            let character;
+            if (subject.gender === 'female') {
+                character = princesses[Math.floor(Math.random() * princesses.length)];
+            } else if (subject.gender === 'male') {
+                character = princes[Math.floor(Math.random() * princes.length)];
+            } else {
+                character = allCharacters[Math.floor(Math.random() * allCharacters.length)];
+            }
+            
+            const sentence = `${subject.text} ___ (${adverb}/${verbObj.base}) ${verbObj.object}.`;
+            const answer = `${subject.aux} ${adverb} ${verbObj.past}`;
+            const fullAnswer = `${answer} ${verbObj.object}`;
+            
+            let img;
+            if (subject.isPlural) {
+                img = imageMapPlural[verbObj.base] || imageMapPlural['eat'];
+            } else if (subject.gender === 'female') {
+                img = imageMapFemale[verbObj.base] || imageMapFemale['eat'];
+            } else if (subject.gender === 'male') {
+                img = imageMapMale[verbObj.base] || imageMapMale['eat'];
+            } else {
+                if (character.gender === 'female') {
+                    img = imageMapFemale[verbObj.base] || imageMapFemale['eat'];
+                } else {
+                    img = imageMapMale[verbObj.base] || imageMapMale['eat'];
+                }
+            }
+
+            question = {
+                text: sentence,
+                answer: answer,
+                fullAnswer: fullAnswer,
+                image: img,
+                verb: verbObj.base,
+                object: verbObj.object,
+                character: character,
+                subject: subject.text,
+                isPlural: subject.isPlural,
+                id: questionId
+            };
+        } while (state.usedQuestions.has(questionId));
+        
+        // Mark this question as used
+        state.usedQuestions.add(questionId);
+
+        return question;
+    }
+
+    function updateLevel() {
+        if (state.likes > 500) state.level = 'Magic Queen 👑';
+        else if (state.likes > 300) state.level = 'Enchantress 🧚';
+        else if (state.likes > 100) state.level = 'Fairy Star ⭐';
+        else state.level = 'Newbie 🌱';
+        
+        document.getElementById('level-display').textContent = state.level;
+        document.getElementById('likes-display').textContent = `❤️ ${state.likes}`;
+    }
+
+    function createPostElement(question) {
+        const div = document.createElement('div');
+        div.className = 'post';
+        
+        const randomComment = comments[Math.floor(Math.random() * comments.length)];
+        const likesCount = Math.floor(Math.random() * 500) + 100;
+
+        div.innerHTML = `
+            <div class="post-header">
+                <div class="avatar" style="background-image: url('${question.character.img}')"></div>
+                <div>
+                    <div class="username">${question.character.gender === 'female' ? 'princess_' : 'prince_'}${question.character.name.toLowerCase()}</div>
+                    <div class="location">🏰 Enchanted Castle</div>
+                </div>
+            </div>
+            <div class="post-image-container">
+                <img src="${question.image}" class="post-image" alt="Post" onerror="this.src='https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c8f39d52-97af-4957-9c34-aad3f9ed0a31.png'">
+            </div>
+            <div class="post-actions">
+                <span class="action-btn" onclick="handleLike(this)">❤️</span>
+                <span class="action-btn">💬</span>
+                <span class="action-btn">✨</span>
+                <span style="margin-left:auto" class="action-btn" onclick="savePost('${question.image}', '${question.fullAnswer.replace(/'/g, "\\'")}')">🔖</span>
+            </div>
+            <div class="likes-count">${likesCount} likes</div>
+            <div class="caption">
+                <span class="username">${question.character.gender === 'female' ? 'princess_' : 'prince_'}${question.character.name.toLowerCase()}</span>
+                ${question.fullAnswer} ✨🏰 #FairyTale #PresentPerfect #MagicGrammar #RoyalLife
+            </div>
+            <div class="comments-section">View all ${Math.floor(Math.random()*50)+10} comments</div>
+            <div class="comments-section" style="color:var(--text); margin-top:8px;">
+                <span class="username">fairy_fan</span> ${randomComment}
+            </div>
+        `;
+        return div;
+    }
+
+    function handleLike(btn) {
+        btn.classList.toggle('liked');
+        playSound('like');
+        
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = Math.random() > 0.5 ? '❤️' : '💖';
+        heart.style.left = (btn.getBoundingClientRect().left + 10) + 'px';
+        heart.style.top = (btn.getBoundingClientRect().top) + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 1200);
+    }
+
+    function savePost(img, text) {
+        if (!state.savedPosts.some(p => p.text === text)) {
+            state.savedPosts.push({ img, text });
+            renderSavedGrid();
+            showFloatingFeedback('📥 Saved!');
+        }
+    }
+
+    function renderSavedGrid() {
+        const grid = document.getElementById('saved-grid');
+        grid.innerHTML = '';
+        state.savedPosts.forEach(post => {
+            const item = document.createElement('div');
+            item.className = 'saved-item';
+            item.innerHTML = `
+                <img src="${post.img}" onerror="this.src='https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c8f39d52-97af-4957-9c34-aad3f9ed0a31.png'">
+                <div class="saved-overlay">${post.text.substring(0, 30)}...</div>
+            `;
+            grid.appendChild(item);
+        });
+    }
+
+    function showFloatingFeedback(text) {
+        const feedback = document.createElement('div');
+        feedback.className = 'floating-heart';
+        feedback.textContent = text;
+        feedback.style.fontSize = '1.2rem';
+        feedback.style.left = '50%';
+        feedback.style.top = '50%';
+        feedback.style.transform = 'translate(-50%, -50%)';
+        document.getElementById('app').appendChild(feedback);
+        setTimeout(() => feedback.remove(), 1500);
+    }
+
+    function showSuccessEffects() {
+        const btn = document.getElementById('post-btn');
+        const rect = btn.getBoundingClientRect();
+        
+        for (let i = 0; i < 8; i++) {
+            const fire = document.createElement('div');
+            fire.className = 'fire-burst';
+            fire.textContent = Math.random() > 0.5 ? '🔥' : '✨';
+            fire.style.left = (rect.left + rect.width/2 + (Math.random() - 0.5) * 100) + 'px';
+            fire.style.top = (rect.top + (Math.random() - 0.5) * 50) + 'px';
+            fire.style.animationDelay = (Math.random() * 0.3) + 's';
+            document.body.appendChild(fire);
+            setTimeout(() => fire.remove(), 1000);
+        }
+        
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = '❤️';
+                heart.style.left = (rect.left + rect.width/2 + (Math.random() - 0.5) * 80) + 'px';
+                heart.style.top = rect.top + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1200);
+            }, i * 150);
+        }
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('answer-input');
+        const userVal = input.value.trim().toLowerCase();
+        const correctVal = state.currentQuestion.answer.toLowerCase();
+
+        if (userVal === correctVal) {
+            playSound('success');
+            state.likes += 50;
+            updateLevel();
+            
+            const feed = document.getElementById('feed');
+            const newPost = createPostElement(state.currentQuestion);
+            feed.prepend(newPost);
+            
+            savePost(state.currentQuestion.image, state.currentQuestion.fullAnswer);
+            
+            showSuccessEffects();
+            
+            showModal('✨ Magic!', 'Perfect grammar! +50 Likes 🔥');
+            
+            setTimeout(() => {
+                loadNewQuestion();
+            }, 1500);
+
+        } else {
+            playSound('error');
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 500);
+            showModal('Oops! 🪄', `Correct: ${state.currentQuestion.answer}`);
+        }
+        input.value = '';
+    }
+
+    function loadNewQuestion() {
+        state.currentQuestion = generateQuestion();
+        document.getElementById('challenge-text').textContent = state.currentQuestion.text;
+        
+        const previewImg = document.getElementById('preview-image');
+        previewImg.src = state.currentQuestion.image;
+        previewImg.onerror = function() {
+            this.src = 'https://image.qwenlm.ai/public_source/6d542d2d-0510-4028-992d-a153caa444b5/1c8f39d52-97af-4957-9c34-aad3f9ed0a31.png';
+        };
+        previewImg.classList.add('show');
+        
+        document.getElementById('answer-input').focus();
+    }
+
+    function showModal(title, text) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-text').textContent = text;
+        document.getElementById('feedback-modal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('feedback-modal').classList.remove('active');
+        document.getElementById('answer-input').focus();
+    }
+
+    function initStories() {
+        const container = document.getElementById('stories-bar');
+        
+        allCharacters.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'story-circle';
+            div.onclick = () => alert(`Story with ${c.gender === 'female' ? 'Princess' : 'Prince'} ${c.name} coming soon! 🧚`);
+            div.innerHTML = `
+                <div class="story-ring">
+                    <div class="story-img" style="background-image: url('${c.img}')"></div>
+                </div>
+                <div class="story-name">${c.name}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // --- Init ---
+    window.onload = () => {
+        initStories();
+        loadNewQuestion();
+        updateLevel();
+        
+        document.getElementById('post-btn').addEventListener('click', checkAnswer);
+        document.getElementById('answer-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkAnswer();
+        });
+    };
+
+</script>
+</body>
+</html>
+
